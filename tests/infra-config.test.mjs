@@ -42,4 +42,43 @@ describe('Infrastructure & Compose Configuration Regression Suite', () => {
 		assert.match(apiCompose, /\r?\n\s+api_private_storage_prod:/);
 		assert.match(apiDockerfile, /mkdir\s+-p[^\n]*\/app\/storage\/private/);
 	});
+
+	it('BUG-008: declares GHCR image tags in prod Compose files, logs into GHCR in deploy.yml, and deduplicates portal build-args', () => {
+		const apiCompose = fs.readFileSync(
+			path.join(WORKSPACE_DIR, 'ecommerce-nest-api', 'docker', 'docker-compose.prod.yml'),
+			'utf8',
+		);
+		const portalCompose = fs.readFileSync(
+			path.join(WORKSPACE_DIR, 'ecommerce-portal-new', 'docker-compose.prod.yml'),
+			'utf8',
+		);
+		const storeCompose = fs.readFileSync(
+			path.join(WORKSPACE_DIR, 'ecommerce-store', 'docker-compose.prod.yml'),
+			'utf8',
+		);
+		const deployWorkflow = fs.readFileSync(
+			path.join(WORKSPACE_DIR, '.github', 'workflows', 'deploy.yml'),
+			'utf8',
+		);
+		const publishWorkflow = fs.readFileSync(
+			path.join(WORKSPACE_DIR, '.github', 'workflows', 'docker-publish.yml'),
+			'utf8',
+		);
+
+		assert.match(apiCompose, /image:\s*\$\{GHCR_IMAGE_PREFIX:-[^}]+\}-api:\$\{IMAGE_TAG:-latest\}/);
+		assert.match(portalCompose, /image:\s*\$\{GHCR_IMAGE_PREFIX:-[^}]+\}-portal:\$\{IMAGE_TAG:-latest\}/);
+		assert.match(storeCompose, /image:\s*\$\{GHCR_IMAGE_PREFIX:-[^}]+\}-store:\$\{IMAGE_TAG:-latest\}/);
+
+		assert.doesNotMatch(deployWorkflow, /ghcr_login_ok=true/);
+		assert.match(deployWorkflow, /docker login ghcr\.io -u "\$GHCR_USER" --password-stdin/);
+		assert.match(deployWorkflow, /export GHCR_IMAGE_PREFIX\b/);
+
+		const portalSection = publishWorkflow.slice(
+			publishWorkflow.indexOf('publish-portal:'),
+			publishWorkflow.indexOf('publish-store:'),
+		);
+		assert.equal((portalSection.match(/NEXT_PUBLIC_APP_URL=/g) ?? []).length, 1);
+		assert.equal((portalSection.match(/NEXT_PUBLIC_WIDGET_URL=/g) ?? []).length, 1);
+		assert.match(portalSection, /NEXT_PUBLIC_APP_URL=\$\{\{\s*vars\.NEXT_PUBLIC_PORTAL_URL\s*\}\}/);
+	});
 });
