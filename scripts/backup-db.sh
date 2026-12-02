@@ -27,7 +27,7 @@ FINAL_BACKUP="$RAW_BACKUP"
 echo "💾 Creating PostgreSQL backup: $RAW_BACKUP ..."
 
 docker compose -f "${INFRA_DIR}/docker-compose.prod.yml" exec -T postgres \
-    pg_dump -U "${POSTGRES_USER:-ecommerce_user}" "${POSTGRES_DB:-ecommerce_db}" | gzip > "$RAW_BACKUP"
+    pg_dump --clean --if-exists -U "${POSTGRES_USER:-ecommerce_user}" "${POSTGRES_DB:-ecommerce_db}" | gzip > "$RAW_BACKUP"
 
 if [ ! -s "$RAW_BACKUP" ]; then
   echo "❌ Backup file is missing or empty: $RAW_BACKUP" >&2

@@ -81,4 +81,28 @@ describe('Infrastructure & Compose Configuration Regression Suite', () => {
 		assert.equal((portalSection.match(/NEXT_PUBLIC_WIDGET_URL=/g) ?? []).length, 1);
 		assert.match(portalSection, /NEXT_PUBLIC_APP_URL=\$\{\{\s*vars\.NEXT_PUBLIC_PORTAL_URL\s*\}\}/);
 	});
+
+	it('BUG-043: includes --clean --if-exists in backup-db, SSE webchat stream in api.conf, no-cache /widget.js in store.conf, and Bengali font install in Dockerfile', () => {
+		const backupSh = fs.readFileSync(
+			path.join(INFRA_DIR, 'scripts', 'backup-db.sh'),
+			'utf8',
+		);
+		const apiConf = fs.readFileSync(
+			path.join(INFRA_DIR, 'nginx', 'conf.d', 'api.conf'),
+			'utf8',
+		);
+		const storeConf = fs.readFileSync(
+			path.join(INFRA_DIR, 'nginx', 'conf.d', 'store.conf'),
+			'utf8',
+		);
+		const apiDockerfile = fs.readFileSync(
+			path.join(WORKSPACE_DIR, 'ecommerce-nest-api', 'Dockerfile'),
+			'utf8',
+		);
+
+		assert.match(backupSh, /pg_dump\s+--clean\s+--if-exists/);
+		assert.match(apiConf, /social\/webchat\/messages\/stream/);
+		assert.match(storeConf, /location\s*=\s*\/widget\.js[\s\S]*Cache-Control\s+"no-cache/);
+		assert.match(apiDockerfile, /font-noto-bengali/);
+	});
 });
