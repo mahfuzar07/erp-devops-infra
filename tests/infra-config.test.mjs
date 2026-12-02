@@ -4,6 +4,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 const INFRA_DIR = path.resolve(import.meta.dirname, '..');
+const WORKSPACE_DIR = path.resolve(INFRA_DIR, '..');
 
 describe('Infrastructure & Compose Configuration Regression Suite', () => {
 	it('BUG-026: exposes loopback /nginx-healthz returning 200 before HTTPS redirect and points Compose healthcheck there', () => {
@@ -25,5 +26,20 @@ describe('Infrastructure & Compose Configuration Regression Suite', () => {
 
 		assert.match(masterCompose, /http:\/\/127\.0\.0\.1\/nginx-healthz/);
 		assert.doesNotMatch(masterCompose, /http:\/\/127\.0\.0\.1\/\s/);
+	});
+
+	it('BUG-027: mounts persistent api_private_storage_prod volume for /app/storage/private', () => {
+		const apiCompose = fs.readFileSync(
+			path.join(WORKSPACE_DIR, 'ecommerce-nest-api', 'docker', 'docker-compose.prod.yml'),
+			'utf8',
+		);
+		const apiDockerfile = fs.readFileSync(
+			path.join(WORKSPACE_DIR, 'ecommerce-nest-api', 'Dockerfile'),
+			'utf8',
+		);
+
+		assert.match(apiCompose, /api_private_storage_prod:\/app\/storage\/private/);
+		assert.match(apiCompose, /\r?\n\s+api_private_storage_prod:/);
+		assert.match(apiDockerfile, /mkdir\s+-p[^\n]*\/app\/storage\/private/);
 	});
 });
