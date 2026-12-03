@@ -30,11 +30,11 @@ describe('Infrastructure & Compose Configuration Regression Suite', () => {
 
 	it('BUG-027: mounts persistent api_private_storage_prod volume for /app/storage/private', () => {
 		const apiCompose = fs.readFileSync(
-			path.join(WORKSPACE_DIR, 'ecommerce-nest-api', 'docker', 'docker-compose.prod.yml'),
+			path.join(WORKSPACE_DIR, 'erp-api', 'docker', 'docker-compose.prod.yml'),
 			'utf8',
 		);
 		const apiDockerfile = fs.readFileSync(
-			path.join(WORKSPACE_DIR, 'ecommerce-nest-api', 'Dockerfile'),
+			path.join(WORKSPACE_DIR, 'erp-api', 'Dockerfile'),
 			'utf8',
 		);
 
@@ -45,15 +45,15 @@ describe('Infrastructure & Compose Configuration Regression Suite', () => {
 
 	it('BUG-008: declares GHCR image tags in prod Compose files, logs into GHCR in deploy.yml, and deduplicates portal build-args', () => {
 		const apiCompose = fs.readFileSync(
-			path.join(WORKSPACE_DIR, 'ecommerce-nest-api', 'docker', 'docker-compose.prod.yml'),
+			path.join(WORKSPACE_DIR, 'erp-api', 'docker', 'docker-compose.prod.yml'),
 			'utf8',
 		);
 		const portalCompose = fs.readFileSync(
-			path.join(WORKSPACE_DIR, 'ecommerce-portal-new', 'docker-compose.prod.yml'),
+			path.join(WORKSPACE_DIR, 'erp-portal', 'docker-compose.prod.yml'),
 			'utf8',
 		);
 		const storeCompose = fs.readFileSync(
-			path.join(WORKSPACE_DIR, 'ecommerce-store', 'docker-compose.prod.yml'),
+			path.join(WORKSPACE_DIR, 'twinklebud-store', 'docker-compose.prod.yml'),
 			'utf8',
 		);
 		const deployWorkflow = fs.readFileSync(
@@ -96,7 +96,7 @@ describe('Infrastructure & Compose Configuration Regression Suite', () => {
 			'utf8',
 		);
 		const apiDockerfile = fs.readFileSync(
-			path.join(WORKSPACE_DIR, 'ecommerce-nest-api', 'Dockerfile'),
+			path.join(WORKSPACE_DIR, 'erp-api', 'Dockerfile'),
 			'utf8',
 		);
 

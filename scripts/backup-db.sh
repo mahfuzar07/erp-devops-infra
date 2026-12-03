@@ -3,7 +3,7 @@
 # Automated PostgreSQL Daily Backup Script
 # Supports optional OpenSSL AES-256 encryption and S3/R2 off-site upload.
 # Keeps local backups for 7 days. Crontab example:
-# 0 3 * * * /path/to/ecommerce-infrastructure/scripts/backup-db.sh
+# 0 3 * * * /path/to/erp-infrastructure/scripts/backup-db.sh
 # =============================================================================
 set -euo pipefail
 
@@ -21,13 +21,13 @@ fi
 mkdir -p "$BACKUP_DIR"
 
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
-RAW_BACKUP="${BACKUP_DIR}/ecommerce_db_backup_${TIMESTAMP}.sql.gz"
+RAW_BACKUP="${BACKUP_DIR}/erp_db_backup_${TIMESTAMP}.sql.gz"
 FINAL_BACKUP="$RAW_BACKUP"
 
 echo "💾 Creating PostgreSQL backup: $RAW_BACKUP ..."
 
 docker compose -f "${INFRA_DIR}/docker-compose.prod.yml" exec -T postgres \
-    pg_dump --clean --if-exists -U "${POSTGRES_USER:-ecommerce_user}" "${POSTGRES_DB:-ecommerce_db}" | gzip > "$RAW_BACKUP"
+    pg_dump --clean --if-exists -U "${POSTGRES_USER:-erp_user}" "${POSTGRES_DB:-erp_db}" | gzip > "$RAW_BACKUP"
 
 if [ ! -s "$RAW_BACKUP" ]; then
   echo "❌ Backup file is missing or empty: $RAW_BACKUP" >&2

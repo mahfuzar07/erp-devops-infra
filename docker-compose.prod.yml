@@ -4,9 +4,9 @@
 # =============================================================================
 
 include:
-  - path: ../ecommerce-nest-api/docker/docker-compose.prod.yml
-  - path: ../ecommerce-store/docker-compose.prod.yml
-  - path: ../ecommerce-portal-new/docker-compose.prod.yml
+  - path: ../erp-api/docker/docker-compose.prod.yml
+  - path: ../twinklebud-store/docker-compose.prod.yml
+  - path: ../erp-portal/docker-compose.prod.yml
 
 services:
   # =========================================================================
@@ -29,7 +29,7 @@ services:
       resources:
         limits:
           memory: 256M
-    container_name: ecommerce-nginx
+    container_name: erp-nginx
     restart: unless-stopped
     ports:
       - '80:80'
@@ -44,7 +44,7 @@ services:
       - store
       - portal
     networks:
-      - ecommerce_network
+      - erp_network
 
   # =========================================================================
   # Certbot (Automated Let's Encrypt SSL Certificates)
@@ -60,7 +60,7 @@ services:
       resources:
         limits:
           memory: 256M
-    container_name: ecommerce-certbot
+    container_name: erp-certbot
     restart: unless-stopped
     volumes:
       - certbot_conf:/etc/letsencrypt
@@ -69,17 +69,17 @@ services:
     # after certificate renewal so Nginx picks up renewed Let's Encrypt certificates.
     entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
     networks:
-      - ecommerce_network
+      - erp_network
 
 # ===========================================================================
 # Volumes & Networks
 # ===========================================================================
 volumes:
   certbot_conf:
-    name: ecommerce_certbot_conf
+    name: erp_certbot_conf
   certbot_www:
-    name: ecommerce_certbot_www
+    name: erp_certbot_www
 
 networks:
-  ecommerce_network:
-    name: ecommerce_network
+  erp_network:
+    name: erp_network

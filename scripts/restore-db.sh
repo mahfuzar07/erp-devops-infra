@@ -31,8 +31,8 @@ if [ -f "${INFRA_DIR}/.env.production" ]; then
   set +a
 fi
 
-TARGET_USER="${POSTGRES_USER:-ecommerce_user}"
-TARGET_DB="${POSTGRES_DB:-ecommerce_db}"
+TARGET_USER="${POSTGRES_USER:-erp_user}"
+TARGET_DB="${POSTGRES_DB:-erp_db}"
 
 echo "🔄 Restoring PostgreSQL database '${TARGET_DB}' from '${BACKUP_FILE}'..."
 
